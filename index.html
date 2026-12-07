@@ -48,6 +48,7 @@
   .multi input:checked + .mark{box-shadow:none}
   .multi input:checked + .mark::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
   input:focus-visible + .mark{outline:2px solid #7ab3ff;outline-offset:2px}
+  .secH{font-size:15px;color:#1c2a6b;margin:28px 0 -6px;padding:8px 14px;background:#eef2fb;border-radius:8px;font-weight:600}
   .otxt{white-space:pre-line}
   .otxt b{color:#777;font-weight:600;margin-right:6px}
   .otxt img{display:block;max-width:100%;margin-top:6px;border:1px solid #eee}
@@ -233,7 +234,8 @@
     const pages=Math.max(1,Math.ceil(a.length/PER));
     st.page=Math.min(st.page,pages);
     const slice=a.slice((st.page-1)*PER,st.page*PER);
-    $('#list').innerHTML=slice.length?slice.map(qHTML).join(''):'<div class="empty">Không có câu hỏi phù hợp.</div>';
+    let lastSec=null;
+    $('#list').innerHTML=slice.length?slice.map(q=>{const h=(q.sec&&q.sec!==lastSec&&!st.search)?`<h3 class="secH">${esc(q.sec)}</h3>`:'';lastSec=q.sec||lastSec;return h+qHTML(q)}).join(''):'<div class="empty">Không có câu hỏi phù hợp.</div>';
     const c=st.ch?CH.find(x=>x.id===st.ch):null;
     $('#unitTitle').textContent=c?(c.short?c.title:`${SUB.unit||'Chương'} ${c.id}: ${c.title}`):'Unit';
     

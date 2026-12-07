@@ -6,5 +6,5 @@ window.SUBJECTS=[
   {id:'it3180',name:'IT3180 – Nhập môn Công nghệ phần mềm',short:'IT3180',file:'data-it3180.js'},
   {id:'ktt',name:'IT4593 – Kỹ thuật truyền thông',short:'IT4593',file:'data-ktt.js'},
   {id:'xltn',name:'IT4172 – Xử lý tín hiệu',short:'IT4172',file:'data-xltn.js',unit:'Bài'},
-  {id:'db',name:'IT3090 – Cơ sở dữ liệu',short:'IT3090',file:'data-db.js',unit:'Đề'}
+  {id:'db',name:'IT3090 – Cơ sở dữ liệu',short:'IT3090',file:'data-db.js'}
 ];
