@@ -49,6 +49,11 @@
   .multi input:checked + .mark::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
   input:focus-visible + .mark{outline:2px solid #7ab3ff;outline-offset:2px}
   .secH{font-size:15px;color:#1c2a6b;margin:28px 0 -6px;padding:8px 14px;background:#eef2fb;border-radius:8px;font-weight:600}
+  pre.code{background:#f4f6fb;border:1px solid #e1e6f2;border-radius:8px;padding:12px 14px;margin:8px 0 4px;overflow-x:auto;font:13px/1.55 Consolas,'DejaVu Sans Mono','Courier New',monospace;white-space:pre;color:#1f2a44}
+  .stem .code,.otxt .code{display:block}
+  code.ic{background:#eef1f8;border-radius:5px;padding:1px 6px;font:0.88em Consolas,'DejaVu Sans Mono','Courier New',monospace;color:#1f2a44}
+  .stem{white-space:pre-line}
+  .stem pre{white-space:pre}
   .otxt{white-space:pre-line}
   .otxt b{color:#777;font-weight:600;margin-right:6px}
   .otxt img{display:block;max-width:100%;margin-top:6px;border:1px solid #eee}
@@ -149,6 +154,8 @@
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
   const $=s=>document.querySelector(s);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=t=>{const f=esc(t);if(f.indexOf('`')<0)return f;
+    return f.replace(/```\n?([\s\S]*?)\n?```/g,(m,c)=>'<pre class="code"><code>'+c+'</code></pre>').replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>')};
   let order=null;
 
   function filtered(){
@@ -176,7 +183,7 @@
         else if(sel)cls+=' wrong';
       }
       return `<label class="${cls}"><input type="${type}" name="q${q.n}" value="${o.k}" ${sel?'checked':''} ${done?'disabled':''}><span class="mark"></span>
-        <span class="otxt"><b>${o.k}.</b>${esc(o.t)}${o.img.map(i=>`<img src="${i}" alt="Hình đáp án ${o.k}" loading="lazy">`).join('')}</span></label>`;
+        <span class="otxt"><b>${o.k}.</b>${fmt(o.t)}${o.img.map(i=>`<img src="${i}" alt="Hình đáp án ${o.k}" loading="lazy">`).join('')}</span></label>`;
     }).join('');
     let fb='';
     if(done){
@@ -187,14 +194,14 @@
       ${done?'<p class="subm">Answer submitted.</p>':''}
       <h2 class="qid">Question #${q.id}</h2>
       <p class="pts">1 point possible (ungraded, results hidden)${q.multi?' – chọn nhiều đáp án':''}</p>
-      ${q.stem?`<div class="stem">${esc(q.stem)}</div>`:''}
+      ${q.stem?`<div class="stem">${fmt(q.stem)}</div>`:''}
       ${q.nofig?'<p class="nofig">⚠ Hình minh họa của câu này không có trong tài liệu gốc.</p>':''}
       <div class="imgs">${q.imgs.map(i=>`<img src="${i}" alt="Hình minh họa" loading="lazy">`).join('')}</div>
       <div class="opts">${opts}</div>
       <div class="actions"><button class="send ${s.pick&&s.pick.length&&!done?'ready':''}" ${done||!(s.pick&&s.pick.length)?'disabled':''}>Submit</button>${fb}${done?'<button class="send redo">Retry</button>':''}</div>
       ${done&&q.aimg?`<div class="aimgs">${q.aimg.map(i=>`<img src="${i}" alt="Đáp án và lời giải" loading="lazy">`).join('')}</div>`:''}
-      ${done&&q.expl?`<div class="note"><b>Lời giải:</b> ${esc(q.expl)}</div>`:''}
-      ${done&&q.warn?`<div class="note warnbox"><b>Lưu ý:</b> ${esc(q.warn)}</div>`:''}
+      ${done&&q.expl?`<div class="note"><b>Lời giải:</b> ${fmt(q.expl)}</div>`:''}
+      ${done&&q.warn?`<div class="note warnbox"><b>Lưu ý:</b> ${fmt(q.warn)}</div>`:''}
       ${done&&q.note?`<div class="note">Ghi chú: ${esc(q.note)}</div>`:''}
     </section>`;
   }
@@ -203,7 +210,7 @@
     $('#home').innerHTML=[{id:0,title:'Tất cả các chương'}].concat(CH).map(c=>{
       const qs=Q.filter(q=>!c.id||q.ch===c.id);
       const d=qs.filter(q=>saved[q.n]&&saved[q.n].sub).length, g=qs.filter(q=>saved[q.n]&&saved[q.n].ok).length;
-      return `<div class="card"><div class="no">${c.id?(c.short?'Đề '+c.short:(SUB.unit||'Chương')+' '+c.id):'Ôn tổng hợp'}</div><h3>${esc(c.title)}</h3>
+      return `<div class="card"><div class="no">${c.id?(c.label||(c.short?'Đề '+c.short:(SUB.unit||'Chương')+' '+c.id)):'Ôn tổng hợp'}</div><h3>${esc(c.title)}</h3>
         <div class="sub">${qs.length} câu · đã làm ${d} · đúng ${g}</div>
         <div class="bar"><i style="width:${qs.length?d/qs.length*100:0}%"></i></div>
         <div class="btns"><button class="pri" data-go="${c.id}" data-sh="0">Làm theo thứ tự</button><button data-go="${c.id}" data-sh="1">Trộn câu</button></div></div>`;
@@ -214,10 +221,10 @@
     $('#mini').textContent=`Đã làm ${done}/${Q.length}`;
     const it=(m,t,n,act)=>`<button data-m="${m}" class="${act?'act':''}">${t}${n!=null?`<span class="n">${n}</span>`:''}</button>`;
     $('#menu').innerHTML=it('home','⌂ Trang chủ',null,st.view==='home')+it(0,'Tất cả',Q.length,st.view==='quiz'&&st.ch===0)+
-      CH.map(c=>it(c.id,c.title.startsWith('Chưa')?'Khác':(c.short||(SUB.unit||'Chương')+' '+c.id),Q.filter(q=>q.ch===c.id).length,st.view==='quiz'&&st.ch===c.id)).join('');
+      CH.map(c=>it(c.id,c.title.startsWith('Chưa')?'Khác':(c.label||c.short||(SUB.unit||'Chương')+' '+c.id),Q.filter(q=>q.ch===c.id).length,st.view==='quiz'&&st.ch===c.id)).join('');
   }
   const MATH_OPTS={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false};
-  function typeset(el){try{if(window.renderMathInElement)renderMathInElement(el||document.getElementById('list'),MATH_OPTS)}catch(e){}}
+  function typeset(el){try{if(window.renderMathInElement&&!(SUB&&SUB.math===false))renderMathInElement(el||document.getElementById('list'),MATH_OPTS)}catch(e){}}
   function render(keepScroll){
     menu();
     const home=st.view==='home';
@@ -237,7 +244,7 @@
     let lastSec=null;
     $('#list').innerHTML=slice.length?slice.map(q=>{const h=(q.sec&&q.sec!==lastSec&&!st.search)?`<h3 class="secH">${esc(q.sec)}</h3>`:'';lastSec=q.sec||lastSec;return h+qHTML(q)}).join(''):'<div class="empty">Không có câu hỏi phù hợp.</div>';
     const c=st.ch?CH.find(x=>x.id===st.ch):null;
-    $('#unitTitle').textContent=c?(c.short?c.title:`${SUB.unit||'Chương'} ${c.id}: ${c.title}`):'Unit';
+    $('#unitTitle').textContent=c?(c.label?`${c.label}: ${c.title}`:c.short?c.title:`${SUB.unit||'Chương'} ${c.id}: ${c.title}`):'Unit';
     
     const done=Q.filter(q=>saved[q.n]&&saved[q.n].sub).length, good=Q.filter(q=>saved[q.n]&&saved[q.n].ok).length;
     $('#stat').textContent=`${a.length} câu · đã làm ${done}/${Q.length} · đúng ${good}`;
