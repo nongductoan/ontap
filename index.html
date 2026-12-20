@@ -297,7 +297,7 @@
   });
   $('#list').addEventListener('click',e=>{
     const b=e.target.closest('button.send');if(!b||b.disabled)return;
-    const sec=b.closest('section.q'),n=+sec.dataset.n,q=Q[n-1];
+    const sec=b.closest('section.q'),n=+sec.dataset.n,q=Q.find(x=>x.n===n);
     if(b.classList.contains('redo')){delete saved[n]}
     else{
       const pick=(saved[n]&&saved[n].pick)||[];
